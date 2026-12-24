@@ -1,4 +1,7 @@
 import { spawn } from 'node:child_process'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { test as base, expect, type Page } from '@playwright/test'
 
@@ -8,7 +11,15 @@ interface Trial {
 }
 const test = base.extend<{ trial: Trial }>({
   trial: async ({}, use) => {
-    const server = spawn('python3', ['-B', 'tests/stack-fixture.py'], { stdio: ['pipe', 'pipe', 'inherit'] })
+    // The parent owns cleanup even when the child exits during setup. Keep the
+    // disposable SQLite fixture off a busy disk when Linux provides tmpfs.
+    const onDisk = () => mkdtemp(join(tmpdir(), 'omega-stack-fixture-'))
+    const directory = process.platform === 'linux' && !process.env.TMPDIR
+      ? await mkdtemp('/dev/shm/omega-stack-fixture-').catch(onDisk) : await onDisk()
+    const server = spawn('python3', ['-B', 'tests/stack-fixture.py'], {
+      stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, TMPDIR: directory },
+    })
+    const closed = new Promise<void>(resolve => server.once('close', () => resolve()))
     const lines = createInterface({ input: server.stdout })[Symbol.asyncIterator]()
     async function send(command: string) {
       server.stdin.write(command + '\n')
@@ -21,6 +32,8 @@ const test = base.extend<{ trial: Trial }>({
     } finally {
       server.stdin.end()
       server.kill()
+      await closed
+      await rm(directory, { recursive: true, force: true })
     }
   },
 })
