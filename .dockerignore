@@ -1,0 +1,11 @@
+# Only web build inputs belong in Stack's named HostUI build context.
+**
+!index.html
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!src/
+!src/**
+!packages/
+!packages/**

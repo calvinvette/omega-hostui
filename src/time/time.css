@@ -1,0 +1,14 @@
+.tracks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(205px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+}
+.periods { margin-bottom: 10px; }
+.periods summary { cursor: pointer; font-size: 0.86rem; padding: 7px 0; }
+.periods .controls { padding-block: 6px; }
+.transport form { grid-column: 1 / -1; }
+.transport .scrub .text-button { align-self: center; min-height: 24px; }
+.transport .controls { flex-wrap: wrap; }
+.secondary .transport { display: flex; flex-flow: column; align-items: stretch; margin-bottom: 14px; }

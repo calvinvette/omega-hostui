@@ -1,0 +1,20 @@
+{
+  "workspaceId": "demo", "runId": "R1", "solutionId": "omega-court-research",
+  "revision": 12, "updatedAt": "2026-12-20T14:12:00Z", "stale": false,
+  "searches": [
+    { "id": "S1", "name": "Registry index", "coverage": "Complete", "documents": ["D1", "D2"] },
+    { "id": "S2", "name": "Supplemental index", "coverage": "Complete", "documents": [] },
+    { "id": "S3", "name": "Archive search", "coverage": "Partial", "documents": ["D1"] }
+  ],
+  "documents": [
+    { "id": "D1", "title": "Registry extract", "stages": ["Downloaded", "Processed", "Complete"],
+      "attempts": [ { "number": 1, "outcome": "complete" } ] },
+    { "id": "D2", "title": "Supplemental filing", "stages": ["Downloaded", "Processed", "Complete"],
+      "attempts": [ { "number": 1, "outcome": "processing failed" }, { "number": 2, "outcome": "complete" } ] }
+  ],
+  "errors": [
+    { "eventId": "ev-45", "search": "S1", "document": "D2", "run": "R1", "attempt": 1, "stage": "Processing",
+      "code": "EXTRACT_FAILED", "correlation": "corr-7", "resolved": true, "severity": "Error",
+      "occurredAt": "2026-12-20T14:05:00Z", "task": "extract" }
+  ]
+}

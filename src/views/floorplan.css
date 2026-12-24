@@ -1,0 +1,30 @@
+.plan-surface {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 10 / 8;
+  width: min(calc(100% - 64px), 580px);
+  margin: 30px auto;
+  background-image: linear-gradient(to right, #7b95a429 1px, transparent 1px), linear-gradient(to bottom, #7b95a429 1px, transparent 1px);
+  background-size: 10% 12.5%;
+}
+.plan-surface > span { padding: 10px; font-size: 0.8rem; }
+.plan-surface > svg, .plan-surface > .drawing-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plan-surface line { stroke: currentColor; stroke-width: 0.07; }
+.plan-surface circle { fill: #0c9986; }
+.plan-surface .drawing-layer, .plan-surface .drawing-layer:hover {
+  background: transparent;
+  border: 0;
+  cursor: crosshair;
+  z-index: 5;
+}
+.plan-surface .pin { max-width: 75px; flex-wrap: wrap; }
+.scene:has(canvas) { height: auto; min-height: 260px; }
+.scene canvas { display: block; }
