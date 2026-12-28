@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useAccount, type AccountState } from './Account'
+import type { IdentityCredential } from './identity'
 import { Capacitor } from '@capacitor/core'
 import { App as NativeApp } from '@capacitor/app'
 import { compatible, stackClient, type Snapshot, type StackClient } from './client'
@@ -9,6 +11,7 @@ interface Connection {
   available: boolean
 }
 interface Session {
+  account?: AccountState
   connection?: Connection
   status: string
   epoch: number
@@ -85,7 +88,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [disconnect])
 
-  function connect(token: string) {
+  const connect = useCallback((token: string | IdentityCredential) => {
     if (!token) return
     pending.current?.abort()
     const controller = new AbortController()
@@ -107,7 +110,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         const snapshot = await client.discover()
         if (controller.signal.aborted) return
-        if (last && (last.principal !== snapshot.principal || snapshot.revision < last.revision ||
+        if (last && (last.subject !== snapshot.subject || last.principal !== snapshot.principal || snapshot.revision < last.revision ||
             JSON.stringify(last.permissions) !== JSON.stringify(snapshot.permissions) ||
             JSON.stringify(last.demoRecordIds) !== JSON.stringify(snapshot.demoRecordIds))) {
           disconnect('Access changed. Reconnect to verify access.')
@@ -133,10 +136,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         last = snapshot
         timer = window.setTimeout(refresh, 5000)
       } catch {
-        if (!controller.signal.aborted) disconnect('Access unavailable. Reconnect to retry.')
+        if (!controller.signal.aborted) disconnect(typeof token === 'string' ? 'Access unavailable. Reconnect to retry.'
+          : 'Stack access unavailable. Check your role or sign in again.')
       }
     }
     void refresh()
-  }
-  return <SessionContext.Provider value={{ connection, status, epoch, connect, disconnect }}>{children}</SessionContext.Provider>
+  }, [disconnect])
+  const account = useAccount(connect, disconnect)
+  return <SessionContext.Provider value={{ account, connection, status, epoch, connect, disconnect }}>{children}</SessionContext.Provider>
 }

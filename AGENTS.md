@@ -1,0 +1,5 @@
+# HostUI gateway and identity
+
+Use Node 26. The deployed browser bundle is served by the Stack gateway container. Terminate external traffic with the installation's externally managed certificate and private key, mounted read-only only on the HTTPS proxy. Keep private keys, OIDC client secrets, service tokens and user tokens out of bundles, saved workspaces and browser storage. A native build must use its configured HTTPS gateway.
+
+Keep exact callback origins and authorization code with PKCE. Treat server-side permission checks as authoritative. Clear user-specific state on a subject change, disconnect, revocation or sign-out. Check identity, profile and logout flows in a browser with normal certificate verification and test the standalone component demo with Identity disabled. Run browser suites and builds sequentially in each checkout. Both can replace `dist` while a page loads a lazy component. Finish browser tests before packaging a remote Podman build context. Update [the code atlas](docs/CODE_ATLAS.md) and the linked diagram sources when the component boundary or sign-in flow changes.

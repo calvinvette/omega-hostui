@@ -2,16 +2,18 @@
 
 The web and mobile shell for [Omega Platform](https://github.com/calvinvette/omega-platform) combines a pipeline monitor with linked worklists, maps, timelines, reconstructions and document viewers. The standalone demo uses fictional data. The [Stack trial](https://github.com/calvinvette/omega-stack/blob/main/deploy/HOSTUI.md) adds a registered solution, persistent queries, scoped access and an opt-in issue inbox.
 
+Start with the [code atlas](docs/CODE_ATLAS.md), [developer quickstart](docs/QUICKSTART-DEVELOPER.md), [deployment guide](docs/DEPLOYMENT.md), [API reference](docs/ENDPOINTS.md) or [test plan](docs/TESTING_PLAN.md). See [progress](PROGRESS.md) and [changes](CHANGELOG.md) for the current checkpoint.
+
 ## Run the demo
 
 Use **Node.js 26** from this directory. `.nvmrc` selects the major version for nvm users.
 
 ```sh
 npm ci
-npm run dev
+npm exec -- vite --host 127.0.0.1 --port 5184 --strictPort
 ```
 
-Open [localhost:5184](http://localhost:5184/). The development server binds to `0.0.0.0` on port 5184. Use it on a trusted network. To allow a LAN or Tailscale DNS name, add `HOSTUI_ALLOWED_HOSTS=workstation.example.ts.net` to the ignored `.env.local` and restart Vite. Use a comma-separated list of exact hostnames without schemes or ports. Keep machine-specific names out of source control.
+Open [the local demo](http://127.0.0.1:5184/). `npm run dev` binds to all interfaces. For LAN or VPN access use the [container with external TLS](docs/DEPLOYMENT.md) instead. It allows the certificate hostname explicitly. For custom development proxies, `HOSTUI_ALLOWED_HOSTS` in ignored `.env.local` accepts exact comma-separated DNS names without schemes or ports. Never use a wildcard.
 
 ### Try the linked views
 
@@ -24,7 +26,9 @@ Open [localhost:5184](http://localhost:5184/). The development server binds to `
 
 ## Connect a Stack solution
 
-Check out `omega-stack` and `omega-hostui` as siblings. Follow `omega-stack/deploy/HOSTUI.md` to configure the trial. The built Stack gateway serves the UI and API together on [localhost:3000](http://127.0.0.1:3000/). Open **Solutions**, enter the operator token and choose **Check pipeline**. The registered navigation entry and WebMCP readiness command follow the same grant.
+Check out `omega-stack` and `omega-hostui` as siblings. Follow `omega-stack/deploy/HOSTUI.md` to configure the trial. The Stack gateway serves the built UI and API together. On an Identity installation, open the canonical HTTPS gateway, sign in and complete the authenticator challenge. Use the account menu to link providers or open Factory. A Stack operator can open **Solutions** and choose **Check pipeline**. The registered entry and WebMCP command follow the same grant.
+
+For the independent token trial open [the loopback gateway](http://127.0.0.1:3000/) and enter the operator token in **Solutions**. Keep tokens out of URLs, screenshots and tracked files.
 
 For local development against that gateway, run the following command on the gateway machine.
 

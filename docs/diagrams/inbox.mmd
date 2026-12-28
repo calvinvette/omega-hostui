@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor Operator
+  participant UI as Pipeline and inbox
+  participant GW as Stack gateway
+  participant Broker as Kafka
+  Operator->>UI: Enable issue notifications
+  UI->>GW: Save preference for authorized account
+  GW->>GW: Observe unresolved error and check eligibility
+  GW->>Broker: Publish minimal issue event
+  Broker-->>GW: Deliver event, possibly again
+  GW->>GW: Deduplicate receipt for the owner
+  UI->>GW: Read inbox with current token
+  GW-->>UI: Authorized entries
+  Operator->>UI: Review issue
+  UI->>GW: Read permitted error details
+  UI->>UI: Filter by correlation ID and preserve attempts
+  opt Scheduler link available and permitted
+    UI->>GW: Resolve mapped task URL
+    GW-->>UI: Approved Airflow link
+  end

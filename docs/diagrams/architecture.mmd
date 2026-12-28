@@ -1,0 +1,17 @@
+flowchart TB
+  Web[Web browser] -->|HTTPS| Edge[Platform TLS]
+  Edge -->|5184| Demo[Vite container<br/>fictional workspace]
+  Edge -->|3000| Gateway[Stack gateway<br/>HostUI bundle and API]
+  Web -->|code and PKCE| KC[Omega Identity<br/>Keycloak]
+  Mobile[Capacitor app<br/>packaged bundle] -->|fixed HTTPS origin| Edge
+  Gateway -->|introspection| KC
+  Gateway -->|registered actions| Runtime[Stack pipeline]
+  Gateway --> DB[(Registry, views and inbox)]
+  Gateway <-->|events| Kafka[Kafka]
+  Runtime --> Geo[(PostgreSQL and PostGIS)]
+  Web -. shared sign-in .-> Factory[Factory Access]
+  Factory --> KC
+  classDef client fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
+  classDef identity fill:#dcfce7,stroke:#15803d,color:#14532d
+  class Web,Mobile client
+  class KC,Factory identity

@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor User
+  participant App as HostUI
+  participant GW as Stack gateway
+  participant Id as Omega Identity
+  App->>GW: GET /api/identity
+  alt Canonical HTTPS web origin
+    User->>App: Sign in
+    App->>Id: Authorize with state, nonce and PKCE
+    Id->>User: Request proof or use existing session
+    Id-->>App: Return authorization code
+    App->>Id: Exchange code and verifier
+    Id-->>App: Short-lived credentials in memory
+    App->>GW: Request workspace with access token
+    GW->>Id: Introspect for Stack
+    GW-->>App: Subject, permissions and package snapshot
+    App->>App: Reject changed subject or invalid package
+  else Installed app or alternate origin
+    App-->>User: Offer the registered secure web origin
+  end

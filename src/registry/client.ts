@@ -1,3 +1,4 @@
+import type { IdentityCredential } from './identity.ts'
 import { Capacitor } from '@capacitor/core'
 import { peerClient, type PeerCatalog } from './peers.ts'
 
@@ -7,6 +8,7 @@ export interface Snapshot {
   workspace: 'stack'
   revision: number
   principal: string
+  subject?: string
   permissions: string[]
   entries: unknown[]
   demoRecordIds: string[]
@@ -30,9 +32,12 @@ export function parseSnapshot(value: unknown): Snapshot {
       !Array.isArray(data.entries) || !Array.isArray(data.permissions) || !data.permissions.every(item => typeof item === 'string')) {
     throw Error('Invalid registry response')
   }
+  if (data.subject !== undefined && (typeof data.subject !== 'string' ||
+      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.subject))) throw Error('Invalid account')
   const ids = data.demoRecordIds ?? []
   if (!Array.isArray(ids) || !ids.every(id => typeof id === 'string')) throw Error('Invalid record scope')
   return { workspace: data.workspace, revision: data.revision, principal: data.principal,
+    ...(data.subject ? { subject: data.subject } : {}),
     demoRecordIds: [...new Set(ids)].sort(), entries: data.entries, permissions: [...new Set(data.permissions)].sort() }
 }
 
@@ -46,15 +51,17 @@ export function gatewayOrigin(native: boolean, configured?: string): string {
 }
 
 // The credential never crosses the component boundary. Only fixed routes are callable.
-export function stackClient(token: string, signal: AbortSignal) {
+export function stackClient(token: string | IdentityCredential, signal: AbortSignal) {
   const origin = gatewayOrigin(Capacitor.isNativePlatform(), import.meta.env?.VITE_HOSTUI_API_ORIGIN)
   const request = async (path: string, method = 'GET', payload?: unknown, caller?: AbortSignal) => {
     signal.throwIfAborted()
     caller?.throwIfAborted()
     const signals = [signal, AbortSignal.timeout(8000)]
     if (caller) signals.push(caller)
+    const bearer = typeof token === 'string' ? token : await token.accessToken()
+    for (const current of signals) current.throwIfAborted()
     const response = await fetch(origin + path, {
-      method, headers: { Authorization: `Bearer ${token}`, ...(payload ? { 'Content-Type': 'application/json' } : {}) },
+      method, headers: { Authorization: `Bearer ${bearer}`, ...(payload ? { 'Content-Type': 'application/json' } : {}) },
       body: payload ? JSON.stringify(payload) : undefined, credentials: 'omit', cache: 'no-store', redirect: 'error',
       signal: AbortSignal.any(signals),
     })
@@ -70,6 +77,7 @@ export function stackClient(token: string, signal: AbortSignal) {
     peers,
     async discover() {
       const snapshot = parseSnapshot(await request('/v1/workspaces/stack/solutions'))
+      if (typeof token !== 'string' && snapshot.subject !== token.subject) throw Error('Account changed')
       if (snapshot.permissions.includes('reference.read')) {
         try { snapshot.peers = await peers.discover() } catch { signal.throwIfAborted() }
       }

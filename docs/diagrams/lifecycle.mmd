@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant Shell
+  participant Catalog
+  participant Slot as View slot
+  participant View as Approved component
+  Shell->>Catalog: Apply authorized workspace revision
+  Catalog->>Catalog: Validate identity, API, digest and grants
+  alt Unique compatible entry
+    Shell->>Slot: Show selected view
+    Slot->>View: Mount in host element with linked state
+    View-->>Slot: Update and dispose callbacks
+    loop New linked revision
+      Shell->>Slot: Selection or time range
+      Slot->>View: Update without remount
+    end
+    Shell->>Slot: Close, change workspace or revoke access
+    Slot->>View: Dispose resources and subscriptions
+  else Unauthorized or ambiguous
+    Catalog-->>Shell: Hide action and release prior mount
+  end

@@ -2,6 +2,8 @@
 
 The 24 December 2026 review exercised the [HostUI requirements](../SPEC.md) with fictional records, the Stack gateway and a registered pipeline runtime. The [implementation plan](superpowers/plans/2026-12-20-omega-hostui.md) keeps device and provider checks open. The [demo walkthrough](../README.md#try-the-linked-views) runs without any credentials.
 
+The December 28 checkpoint adds [identity validation](../tests/identity.test.ts) and a [connected browser procedure](TESTING_PLAN.md) for Keycloak and Factory. The original token trial below remains reproducible in isolation.
+
 ## Coverage
 
 | Requirement | Behavior checked | Repeatable evidence |

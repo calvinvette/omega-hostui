@@ -41,14 +41,20 @@ function connectionHint() {
 }
 
 export function StackSolution({ state }: { state: LinkedState }) {
-  const { connection, status, connect, disconnect } = useSession()
+  const { connection, account, status, connect, disconnect } = useSession()
   const hint = connectionHint()
   const client = connection?.available ? connection.client : undefined
   const packages = useMemo(() => client ? [readiness(client, () => disconnect('Action unavailable. Reconnect to retry.'))] : [], [client, disconnect])
   return <section className="card">
-    <div className="card-head"><h2>Stack registry</h2>{connection && <button onClick={() => disconnect()}>Disconnect</button>}</div>
+    <div className="card-head"><h2>Stack registry</h2>{connection && !account && <button onClick={() => disconnect()}>Disconnect</button>}</div>
     {hint && <p className="toolbar">{hint}</p>}
-    {!connection && !hint && <form className="toolbar" onSubmit={event => {
+    {account && <div className="toolbar">
+      {account.subject ? <><strong>{account.name}</strong>{connection && <span>Stack · {connection.snapshot.principal}</span>}
+        <button onClick={account.signOut}>Sign out</button></> : account.signIn
+        ? <button onClick={account.signIn}>Connect with Omega</button>
+        : <a href={account.config.origin + '/'}>Open secure HostUI to sign in</a>}
+    </div>}
+    {!connection && !account && !hint && <form className="toolbar" onSubmit={event => {
       event.preventDefault()
       connect(String(new FormData(event.currentTarget).get('token')).trim())
       event.currentTarget.reset()
