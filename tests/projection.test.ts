@@ -2,6 +2,18 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { afterRetry, failedAttempt, parseRun, summarize } from '../src/pipeline/projection.ts'
 
+test('missing or conflicting document output stays pending when the issue log is unavailable', () => {
+  const [first, second] = afterRetry.documents
+  const snapshot = (documents: typeof afterRetry.documents) => summarize(parseRun({ ...afterRetry, documents }, []))
+  const missing = snapshot([first])
+  assert.equal(missing.complete, 1)
+  assert.equal(missing.outputsReady, false)
+  assert.equal(missing.partialSearches, 1)
+  assert.equal(snapshot([first, { ...second, stages: ['Downloaded'] }, second]).outputsReady, false)
+  assert.equal(snapshot([first, { ...second, id: 'other' }]).outputsReady, false)
+  assert.equal(snapshot([first, second, second]).outputsReady, true)
+})
+
 test('a green task and a late copy of an error leave partial coverage and resolved attempts intact', () => {
   const run = parseRun({ ...afterRetry, stale: true, taskState: 'success' }, [...afterRetry.errors, ...failedAttempt.errors])
   const totals = summarize(run)

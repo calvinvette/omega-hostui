@@ -22,12 +22,17 @@ export function summarize(run: Run) {
   const rows = [...documents.values()]
   const coverage = [...searches.values()]
   const errors = [...issues.values()]
+  // A missing row or a conflicting duplicate cannot certify an output, even without an issue log.
+  const required = new Set(run.searches.flatMap(search => search.documents))
+  const pending = new Set(run.documents.filter(row => row.stages.at(-1) !== 'Complete').map(row => row.id))
+  const complete = rows.filter(row => required.has(row.id) && !pending.has(row.id)).length
   return {
     documents: rows, searches: coverage, errors,
+    outputsReady: required.size > 0 && complete === required.size && complete === documents.size,
     completeSearches: coverage.filter(row => row.coverage === 'Complete').length,
     partialSearches: coverage.filter(row => row.coverage === 'Partial').length,
     downloaded: rows.filter(row => row.stages.includes('Downloaded')).length,
-    complete: rows.filter(row => row.stages.at(-1) === 'Complete').length,
+    complete,
     active: errors.filter(row => !row.resolved).length,
   }
 }

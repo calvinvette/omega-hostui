@@ -36,7 +36,7 @@ export function RunView({ run, canReadIssues, issuesUnavailable = false, changeS
       {[
         { label: 'Searches triggered', value: totals.searches.length, detail: `${totals.completeSearches} complete · ${totals.partialSearches} partial`, Icon: Search },
         { label: 'Documents downloaded', value: totals.downloaded, detail: 'Distinct documents in this run', Icon: FileText },
-        { label: 'Documents complete', value: totals.complete, detail: totals.complete === totals.documents.length && totals.complete ? 'All required outputs available' : 'Outputs pending', Icon: CheckCircle2 },
+        { label: 'Documents complete', value: totals.complete, detail: totals.outputsReady ? 'All required outputs available' : 'Outputs pending', Icon: CheckCircle2 },
         { label: 'Active errors', value: canReadIssues ? totals.active : '—', detail: canReadIssues ? `${resolved} resolved ${resolved === 1 ? 'issue' : 'issues'}` : issuesUnavailable ? 'Unavailable' : 'Restricted', Icon: AlertTriangle },
       ].map(({ label, value, detail, Icon }) => <article className="metric" key={label}>
         <div><span>{label}</span><Icon size={17} /></div><strong>{value}</strong><small>{detail}</small>
