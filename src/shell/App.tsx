@@ -7,6 +7,7 @@ import { Calendar, Timeline, Transport } from '../views/TimeViews'
 import { Pipeline } from '../views/Pipeline'
 import { Solutions } from '../views/Solutions'
 import { SessionProvider, useSession } from '../registry/Session'
+import { Account } from '../registry/Account'
 import { StackSolution } from '../registry/StackSolution'
 import { sharedId } from '../worklist/ViewState'
 import { Worklist, type View } from '../views/Worklist'
@@ -120,7 +121,7 @@ function Navigation({ navigation, view, menu, close, navigate }: {
 }
 
 function Studio() {
-  const { connection, epoch } = useSession()
+  const { connection, epoch, account } = useSession()
   const peers = connection?.snapshot.peers
   const navigation = allViews.filter(({ id }) => {
     if (id === 'stack') return connection?.available
@@ -233,7 +234,7 @@ function Studio() {
       if (menu) main.current?.focus()
     }} />
     <div className="studio">
-      <header className="topbar"><div className="breadcrumbs"><button className="icon-button mobile-only" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu size={20} /></button><span>Workspace</span><ChevronDown size={13} /><strong>{current.group}</strong></div><div className="controls"><label className="theme"><select aria-label="Theme" value={theme} onChange={event => setTheme(event.target.value as Theme)}><option value="system">System theme</option><option value="light">Light theme</option><option value="dark">Dark theme</option></select></label><button className="icon-button" aria-label="Workspace help" aria-expanded={help} onClick={() => setHelp(!help)}><CircleHelp size={19} /></button></div></header>
+      <header className="topbar"><div className="breadcrumbs"><button className="icon-button mobile-only" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu size={20} /></button><span>Workspace</span><ChevronDown size={13} /><strong>{current.group}</strong></div><div className="controls"><Account account={account} snapshot={connection?.snapshot} /><label className="theme"><select aria-label="Theme" value={theme} onChange={event => setTheme(event.target.value as Theme)}><option value="system">System theme</option><option value="light">Light theme</option><option value="dark">Dark theme</option></select></label><button className="icon-button" aria-label="Workspace help" aria-expanded={help} onClick={() => setHelp(!help)}><CircleHelp size={19} /></button></div></header>
       <main ref={main} className="main" id="main" tabIndex={-1}>
         <div className="page-heading"><div><h1>{current.name}</h1><p>{current.description}</p></div><label className="compare"><Columns2 size={17} /><span className="sr-only">Compare with</span><select ref={compare} value={second} onChange={event => setSecond(event.target.value as ViewId | '')}><option value="">Compare with…</option>{navigation.filter(item => item.id !== view && !(item.id === 'stack' && view === 'solutions') && !(item.id === 'solutions' && view === 'stack')).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label></div>
         {shared && !connection && <p className="card notice">Connect to verify access to the shared worklist.</p>}

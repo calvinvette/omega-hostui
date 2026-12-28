@@ -1,0 +1,56 @@
+.controls .omega-access {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  padding: .45rem .7rem;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: .83rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.omega-access span { overflow: hidden; text-overflow: ellipsis; max-width: 10rem; }
+.controls .omega-access:hover, .omega-profile a:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.omega-profile {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  margin: auto;
+  width: min(24rem, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  color: #183344;
+  background: #fff;
+  border: 1px solid #758a993d;
+  border-radius: 14px;
+  padding: 1.3rem;
+  text-align: left;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  box-shadow: 0 20px 80px #07172445;
+}
+.omega-profile::backdrop { background: #061c318c; }
+.omega-profile header, .omega-profile a, .omega-profile > button {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+}
+.omega-profile header { margin-bottom: 1.2rem; }
+.omega-profile h2 { font-size: 1.1rem; margin: 0; }
+.omega-profile small { display: block; font: .76rem/1.6 monospace; opacity: .8; }
+.omega-profile section { margin: 1rem 0; padding: .8rem; background: #899eac1c; border-radius: 8px; }
+.omega-profile ul { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: .6rem 0 0; padding: 0; }
+.omega-profile li { font: .73rem/1.5 monospace; padding: .1rem .35rem; background: #899eac29; border-radius: 4px; }
+.omega-profile a { color: inherit; padding: .65rem .25rem; text-underline-offset: 3px; }
+.omega-profile > button { justify-content: center; width: 100%; margin-top: 1rem; }
+[data-theme='dark'] .omega-profile { color: #e3edf5; background: #152836; }
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] .omega-profile { color: #e3edf5; background: #152836; }
+}
+@media (max-width: 760px) {
+  .controls .omega-access { padding: .55rem; }
+  .omega-access span { display: none; }
+}

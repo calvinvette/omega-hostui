@@ -1,0 +1,23 @@
+flowchart LR
+  Entry[main.tsx] --> App[shell / App]
+  App --> State[workspace, time<br/>and selection]
+  App --> Session[registry / Session]
+  Session --> Account[Account and identity]
+  Session --> Client[client and peers]
+  App --> Views[views]
+  Views --> State
+  Views --> Detail[pipeline / projection<br/>and IssueInbox]
+  Views --> Queries[worklist / ViewState<br/>and useSavedViews]
+  Detail --> Client
+  Queries --> Client
+  Views --> Adapters[adapters]
+  subgraph Library [packages / components]
+    Slots[Panel and lifecycle]
+    Graphics[Scene, CoordinatePlot<br/>GoogleMap and motion]
+    Grid[WorkbookGrid]
+  end
+  Adapters --> Slots
+  Views --> Graphics
+  Views --> Grid
+  classDef public fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
+  class Slots,Graphics,Grid public

@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor Owner
+  participant App as Linked workspace
+  participant GW as Stack gateway
+  actor Reader
+  Owner->>App: Select participants in graph
+  App->>App: Open worklist with selected IDs
+  Owner->>App: Set filters, sort, columns and page
+  alt Standalone demo
+    App->>App: Retain in this session
+  else Authorized workspace
+    App->>GW: Save view definition
+    GW-->>App: ID and version
+    Owner->>App: Share saved view
+    App->>GW: Share ID at expected version
+    Reader->>GW: Open as another authorized principal
+    GW->>GW: Recheck sharing and record scope
+    GW-->>Reader: Permitted view or denial
+  end
