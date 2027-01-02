@@ -4,6 +4,10 @@ flowchart LR
   App --> Session[registry / Session]
   Session --> Account[Account and identity]
   Session --> Client[client and peers]
+  App --> Chat[AskΩ dialog<br/>and pop-out]
+  Chat <--> State
+  Chat --> Ask[ask / service]
+  Ask --> Client
   App --> Views[views]
   Views --> State
   Views --> Detail[pipeline / projection<br/>and IssueInbox]

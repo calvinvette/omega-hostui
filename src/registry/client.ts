@@ -1,5 +1,6 @@
 import type { IdentityCredential } from './identity.ts'
 import { Capacitor } from '@capacitor/core'
+import { askBase, askService } from '../ask/service.ts'
 import { peerClient, type PeerCatalog } from './peers.ts'
 
 export const digest = 'sha256:88399e34e4c249997887d8e2af0509c36a90ff19162c7ae88b409ec73c34b747'
@@ -9,6 +10,7 @@ export interface Snapshot {
   revision: number
   principal: string
   subject?: string
+  askScope?: string
   permissions: string[]
   entries: unknown[]
   demoRecordIds: string[]
@@ -34,10 +36,13 @@ export function parseSnapshot(value: unknown): Snapshot {
   }
   if (data.subject !== undefined && (typeof data.subject !== 'string' ||
       !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.subject))) throw Error('Invalid account')
+  if (data.askScope !== undefined && (typeof data.askScope !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(data.askScope))) throw Error('Invalid AskΩ scope')
   const ids = data.demoRecordIds ?? []
   if (!Array.isArray(ids) || !ids.every(id => typeof id === 'string')) throw Error('Invalid record scope')
   return { workspace: data.workspace, revision: data.revision, principal: data.principal,
     ...(data.subject ? { subject: data.subject } : {}),
+    ...(data.askScope ? { askScope: data.askScope } : {}),
     demoRecordIds: [...new Set(ids)].sort(), entries: data.entries, permissions: [...new Set(data.permissions)].sort() }
 }
 
@@ -56,7 +61,7 @@ export function stackClient(token: string | IdentityCredential, signal: AbortSig
   const request = async (path: string, method = 'GET', payload?: unknown, caller?: AbortSignal) => {
     signal.throwIfAborted()
     caller?.throwIfAborted()
-    const signals = [signal, AbortSignal.timeout(8000)]
+    const signals = [signal, AbortSignal.timeout(path === `${askBase}/turns` ? 75000 : 8000)]
     if (caller) signals.push(caller)
     const bearer = typeof token === 'string' ? token : await token.accessToken()
     for (const current of signals) current.throwIfAborted()
@@ -75,6 +80,7 @@ export function stackClient(token: string | IdentityCredential, signal: AbortSig
   const peers = peerClient(request)
   return {
     peers,
+    ask: askService(request),
     async discover() {
       const snapshot = parseSnapshot(await request('/v1/workspaces/stack/solutions'))
       if (typeof token !== 'string' && snapshot.subject !== token.subject) throw Error('Account changed')

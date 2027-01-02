@@ -24,6 +24,7 @@ The standalone build can run on fictional records. In the connected deployment, 
 | Component adapter | [Lifecycle](../packages/components/lifecycle.ts), [panel](../packages/components/Panel.tsx), [adapters](../src/adapters/) | Mount reviewed code only. Dispose mounts when grants change. |
 | Spatial and time views | [Views](../src/views/), [scene](../packages/components/Scene.tsx), [motion](../packages/components/motion.ts) | Keep observation, inference and uncertainty distinct. Never interpolate across a disallowed gap. |
 | Documents and workbooks | [Content](../src/views/Content.tsx), [grid](../packages/components/WorkbookGrid.tsx) | Keep local workbook edits exportable. Pin presentation origins. |
+| AskΩ | [Dialog](../src/ask/AskOmega.tsx), [prompt](../src/ask/Prompt.tsx), [service](../src/ask/service.ts), [answers](../src/ask/Answer.tsx) | Share one worklist selection across windows. Clear active state on access changes. Enforce grants and resolve documents in the gateway. |
 | Pipeline or saved queries | [Pipeline](../src/pipeline/), [worklist](../src/worklist/) | Separate search coverage from document attempts. Re-evaluate shared views for the reader. |
 | Packaging | [Vite](../vite.config.ts), [Capacitor](../capacitor.config.ts), [development container](../deploy/dev.py) | Use Node 26. Keep private configuration outside build contexts. |
 
@@ -50,6 +51,14 @@ The query captures selection, filter, ordered sort keys, layout and paging. The 
 ![Selection, query persistence and sharing](diagrams/worklist.png)
 
 [Worklist source](diagrams/worklist.mmd)
+
+## From a worklist to an answer
+
+[AskΩ](ASK_OMEGA.md) mounts only with `ask.use`. A [secondary window](../src/ask/window.ts) hosts a portal into the same React tree. The [launcher](../src/ask/Launcher.tsx) and local prompt recall use a browser store scoped to the current access digest. The gateway persists the conversation and [account preferences](../src/ask/Preferences.tsx). Only the gateway calls an external agent or MCP server.
+
+![Question, worklist synchronization, agent calls, persistence and citations](diagrams/ask.png)
+
+[AskΩ source](diagrams/ask.mmd)
 
 ## From error to inbox
 

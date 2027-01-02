@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useAccount, type AccountState } from './Account'
 import type { IdentityCredential } from './identity'
 import { Capacitor } from '@capacitor/core'
+import { askVisible, askVisibility } from '../ask/window'
 import { App as NativeApp } from '@capacitor/app'
 import { compatible, stackClient, type Snapshot, type StackClient } from './client'
 
@@ -72,19 +73,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useReadinessTool(connection?.available ? connection.client : undefined)
   useEffect(() => {
     const reset = () => { if (pending.current) disconnect('Reconnect to verify access.') }
-    const hide = () => { if (document.hidden) reset() }
+    const hide = () => { if (document.hidden && !askVisible()) reset() }
     const listener = Capacitor.isNativePlatform()
       ? NativeApp.addListener('appStateChange', ({ isActive }) => { if (!isActive) reset() }).catch(() => undefined)
       : undefined
     window.addEventListener('pagehide', reset)
     window.addEventListener('offline', reset)
     document.addEventListener('visibilitychange', hide)
+    askVisibility.addEventListener('change', hide)
     return () => {
       pending.current?.abort()
       void listener?.then(handle => handle?.remove()).catch(() => undefined)
       window.removeEventListener('pagehide', reset)
       window.removeEventListener('offline', reset)
       document.removeEventListener('visibilitychange', hide)
+      askVisibility.removeEventListener('change', hide)
     }
   }, [disconnect])
 
@@ -110,7 +113,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         const snapshot = await client.discover()
         if (controller.signal.aborted) return
-        if (last && (last.subject !== snapshot.subject || last.principal !== snapshot.principal || snapshot.revision < last.revision ||
+        if (last && (last.subject !== snapshot.subject || last.principal !== snapshot.principal || last.askScope !== snapshot.askScope ||
+          snapshot.revision < last.revision ||
             JSON.stringify(last.permissions) !== JSON.stringify(snapshot.permissions) ||
             JSON.stringify(last.demoRecordIds) !== JSON.stringify(snapshot.demoRecordIds))) {
           disconnect('Access changed. Reconnect to verify access.')

@@ -7,6 +7,10 @@ The browser uses the current origin. Capacitor uses a fixed build-time HTTPS ori
 | GET | `/api/identity` | Public issuer, web client, canonical origin and Factory link. A disabled installation can return 404. |
 | GET | `/v1/workspaces/stack/solutions` | Authorized revision, permissions, subject when signed in, scoped demo IDs and approved entries. |
 | GET | `/api/solutions/omega-stack/pipeline.readiness` | Execute the registered readiness check. HTTP 503 indicates unavailability. |
+| GET | `/v1/workspaces/demo/ask` | [AskΩ](ASK_OMEGA.md) catalog of visible documents, agents, choices and saved preferences. All chat routes require `ask.use`. |
+| POST | `/v1/workspaces/demo/ask/preferences` | Save `corner` or `agent` and allowed `options` for the account. |
+| POST | `/v1/workspaces/demo/ask/turns` | Send `agent`, `question` and `selection` IDs. Optional `attachments` identify static documents. Session `options` apply to this turn. Send `thread` and `revision` together to continue. |
+| GET | `/v1/workspaces/demo/ask/threads` or `/v1/workspaces/demo/ask/threads/{id}` | List authorized chats or fetch turns. Pass the returned `before` cursor to page back. |
 | GET, POST | `/v1/workspaces/demo/views` | List visible definitions or save a query. |
 | GET, DELETE | `/v1/workspaces/demo/views/{id}` | Open or delete. Send the expected version on deletion. |
 | POST | `/v1/workspaces/demo/views/{id}/share` | Set `shared` with the current `version`. |
@@ -17,6 +21,8 @@ The browser uses the current origin. Capacitor uses a fixed build-time HTTPS ori
 | GET, POST | `/v1/workspaces/demo/notifications` | Read the inbox, update `enabled` or request the trial replay for `ev-45`. |
 
 The [identity adapter](../src/registry/identity.ts) uses the discovered issuer for browser authorization, refresh and logout. Never send a token to a component, peer link, scheduler URL or Factory by query string. Factory opens its own client session.
+
+[The AskΩ client](../src/ask/service.ts) calls the same gateway. A change in `askScope` in the registry snapshot invalidates the active session even if the role is unchanged. The server owns all core prompts and endpoint credentials. An older gateway without `ask.use` leaves the chat launcher hidden.
 
 ## Peer fixtures
 

@@ -6,7 +6,8 @@ flowchart TB
   Mobile[Capacitor app<br/>packaged bundle] -->|fixed HTTPS origin| Edge
   Gateway -->|introspection| KC
   Gateway -->|registered actions| Runtime[Stack pipeline]
-  Gateway --> DB[(Registry, views and inbox)]
+  Gateway --> DB[(Registry, views, inbox<br/>and AskΩ history)]
+  Gateway -. AskΩ .-> Agents[Approved agents<br/>and MCP servers]
   Gateway <-->|events| Kafka[Kafka]
   Runtime --> Geo[(PostgreSQL and PostGIS)]
   Web -. shared sign-in .-> Factory[Factory Access]
