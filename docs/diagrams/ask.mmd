@@ -1,0 +1,40 @@
+sequenceDiagram
+  actor Person
+  participant Shell as HostUI worklist
+  participant Chat as AskΩ dialog or pop-out
+  participant API as Stack gateway
+  participant State as HostUI state
+  participant Agent as Approved agent
+  participant Tools as MCP servers
+  Shell->>API: Refresh session and grants
+  API-->>Shell: ask.use and access scope
+  Shell->>Chat: Mount with live selection
+  Chat->>API: Request authorized catalog
+  API-->>Chat: Agents, sources, editable fields and preferences
+  Person->>Chat: Mention a worklist document by name
+  Chat->>Shell: Update the selection by ID
+  Shell-->>Chat: Current selected IDs
+  Person->>Chat: Send a question
+  Chat->>API: Agent, source IDs, session choices, thread and revision
+  API->>State: Check owner and load recent turns and preferences
+  API->>API: Authorize documents, agent and tools
+  alt Local reader
+    API->>API: Select cited passages
+  else Configured agent
+    opt Selected tools
+      API->>Tools: Discover permitted functions
+    end
+    API->>Agent: Core prompt, user guidance, context and question
+    opt Approved tool calls
+      Agent-->>API: Requested functions
+      API->>Tools: Call allowed functions
+      Tools-->>API: Text or structured results
+      API->>Agent: Return tool messages
+    end
+    Agent-->>API: Markdown answer and citations
+    API->>API: Recheck identity, policy and source IDs
+  end
+  API->>State: Append only at expected revision
+  API-->>Chat: Updated thread with named references
+  Chat-->>Person: Render Markdown and footnotes
+  Chat->>Chat: Remember question in local MRU list

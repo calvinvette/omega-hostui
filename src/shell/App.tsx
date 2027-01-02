@@ -120,6 +120,8 @@ function Navigation({ navigation, view, menu, close, navigate }: {
     }}>{contents}</dialog>
 }
 
+const AskOmega = lazy(() => import('../ask/AskOmega'))
+
 function Studio() {
   const { connection, epoch, account } = useSession()
   const peers = connection?.snapshot.peers
@@ -246,5 +248,8 @@ function Studio() {
         </div>
       </main>
     </div>
+    {connection?.snapshot.permissions.includes('ask.use') && <Suspense fallback={null}>
+      <PanelBoundary><AskOmega key={epoch} service={connection.client.ask} selected={selected} select={setSelected} /></PanelBoundary>
+    </Suspense>}
   </div>
 }

@@ -1,6 +1,6 @@
 # Omega HostUI
 
-The web and mobile shell for [Omega Platform](https://github.com/calvinvette/omega-platform) combines a pipeline monitor with linked worklists, maps, timelines, reconstructions and document viewers. The standalone demo uses fictional data. The [Stack trial](https://github.com/calvinvette/omega-stack/blob/main/deploy/HOSTUI.md) adds a registered solution, persistent queries, scoped access and an opt-in issue inbox.
+The web and mobile shell for [Omega Platform](https://github.com/calvinvette/omega-platform) combines a pipeline monitor with linked worklists, maps, timelines, reconstructions and document viewers. The standalone demo uses fictional data. The [Stack trial](https://github.com/calvinvette/omega-stack/blob/main/deploy/HOSTUI.md) adds a registered solution, persistent queries, scoped access, [AskΩ document chat](docs/ASK_OMEGA.md) and an opt-in issue inbox.
 
 Start with the [code atlas](docs/CODE_ATLAS.md), [developer quickstart](docs/QUICKSTART-DEVELOPER.md), [deployment guide](docs/DEPLOYMENT.md), [API reference](docs/ENDPOINTS.md) or [test plan](docs/TESTING_PLAN.md). See [progress](PROGRESS.md) and [changes](CHANGELOG.md) for the current checkpoint.
 
@@ -36,7 +36,11 @@ For local development against that gateway, run the following command on the gat
 HOSTUI_GATEWAY=http://127.0.0.1:3000 npm exec -- vite --host 127.0.0.1 --port 5185 --strictPort
 ```
 
-The development proxy accepts a loopback target and forwards workspace API calls and the Stack readiness action. The machine registration endpoint stays on the Stack network. Keep operator and runtime tokens out of Vite environment files. The browser retains the session credential in memory, drops it when hidden or offline, and fetches a new authorized snapshot on reconnect.
+The development proxy accepts a loopback target and forwards workspace API calls and the Stack readiness action. The machine registration endpoint stays on the Stack network. Keep operator and runtime tokens out of Vite environment files. The browser retains the session credential in memory, drops it when offline or when the workspace and any detached chat are both hidden, and fetches a new authorized snapshot on reconnect.
+
+## AskΩ
+
+On a connected gateway with `ask.use`, select records in **Worklist**, open **Ω** at the lower right and type `@` to add a file by name. Expand the dialog or pop it out while browsing. [The AskΩ guide](docs/ASK_OMEGA.md) covers keyboard recall, citations, saved conversations, pinned documents and per-agent settings. The default operator reader uses local excerpts. A deployment can also connect GraphRAG and Chat Completions agents with approved MCP servers.
 
 ## Optional integrations
 

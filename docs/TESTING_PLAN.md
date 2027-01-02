@@ -19,6 +19,7 @@ The last two runs require a sibling `omega-stack` checkout and Python 3.11 or la
 | --- | --- |
 | Renderer, adapters or state | Exercise the lifecycle, failed mount, stale snapshot, independent linked panels, playback and cleanup. Check keyboard, phone and tablet layouts. |
 | Workbooks, documents or spatial views | Test local XLSX import and export, provider origin controls, inferred locations, time gaps and the offline plot. |
+| AskΩ | [Connected browser scenarios](../tests/ask-stack.spec.ts) exercise mention completion, primary selection and pop-out sync, movement, MRU and history, two-browser MCP preferences, citation safety, viewer denial and policy withdrawal. Also try a blocked pop-up, an offline transition and a 320 px viewport. |
 | Registry or gateway | Verify availability, compatibility and grants before execution. Unload the runtime, revoke access, sever the network and confirm stale actions and shared data disappear. |
 | Identity | Run [adapter tests](../tests/identity.test.ts). Reject a changed subject, malformed configuration and cross-host URLs. Verify the two packaged origins can discover public settings while arbitrary origins receive no CORS permission. |
 | Release | Run the matching Stack container trial and test the signed app on each target device. Keep vendor and human approvals separate from the automated gates. |
